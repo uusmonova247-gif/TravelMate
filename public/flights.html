@@ -1,0 +1,632 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelMate — Aviabiletlar</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+:root{--bg:#061329;--panel:#102746;--blue:#38a9ff;--cyan:#69dcff;--white:#f4f8ff;--muted:#a5b8d1;--border:rgba(255,255,255,.12)}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,sans-serif;color:var(--white);min-height:100vh;background:radial-gradient(ellipse at 15% 5%,rgba(22,119,215,.24),transparent 38%),linear-gradient(135deg,#061329,#0a2040 55%,#061329)}
+button,input,select{font:inherit}
+button{cursor:pointer}
+.container{width:min(1180px,92%);margin:auto}
+header{position:sticky;top:0;z-index:10;background:rgba(5,18,38,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--border)}
+.navbar{min-height:72px;display:flex;align-items:center;justify-content:space-between}
+.logo{font-size:22px;font-weight:900;color:white;text-decoration:none}
+.logo span{color:var(--cyan)}
+.navlinks{display:flex;gap:22px}
+.navlinks a{color:#bdcce0;text-decoration:none;font-size:13px}
+.navlinks a:hover{color:var(--cyan)}
+.home{padding:10px 15px;border:1px solid #287fbd;border-radius:10px;color:white;text-decoration:none;font-size:12px}
+.hero{padding:55px 0 35px}
+.eyebrow{color:#85d7ff;font-size:12px;font-weight:700}
+.hero h1{font-size:clamp(36px,6vw,62px);line-height:1.1;margin-top:18px;letter-spacing:-2px}
+.hero h1 span{color:var(--cyan)}
+.hero p{color:var(--muted);font-size:14px;line-height:1.8;margin-top:16px;max-width:520px}
+.glass{background:linear-gradient(135deg,rgba(255,255,255,.09),rgba(255,255,255,.025));border:1px solid var(--border);backdrop-filter:blur(20px);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.18)}
+.search{padding:24px}
+.search h2{font-size:19px;margin-bottom:20px}
+.fields{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.field{padding:14px;border:1px solid var(--border);border-radius:13px;background:rgba(3,16,36,.5)}
+.field label{display:block;color:#8fa9c8;font-size:10px;margin-bottom:10px}
+.field select,.field input{width:100%;background:transparent;color:white;border:0;outline:0;font-size:13px}
+.field option{background:#102746}
+.passengers{display:flex;justify-content:space-between;align-items:center}
+.passengers button{background:#1b426a;border:1px solid var(--border);color:white;border-radius:7px;padding:5px 11px}
+.search-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.classes{display:flex;gap:8px}
+.class-btn{padding:10px 15px;border-radius:9px;border:1px solid var(--border);background:#102746;color:#b5c7dd}
+.class-btn.active{border-color:var(--blue);color:#8bdcff;background:#173d63}
+.primary{border:0;padding:13px 20px;border-radius:11px;background:linear-gradient(110deg,#39aaff,#7be4ff);color:#04172d;font-weight:900}
+.dates{margin-top:30px}
+.heading{display:flex;justify-content:space-between;margin-bottom:14px}
+.heading h2{font-size:18px}
+.heading span{font-size:11px;color:var(--muted)}
+.date-list{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}
+.date-item{padding:13px 4px;border:1px solid var(--border);background:#102746;color:white;border-radius:12px}
+.date-item small{display:block;color:#a5b8d1;margin-bottom:7px}
+.date-item.active{background:linear-gradient(135deg,#167ed2,#36b8f5);border-color:transparent}
+.results{margin:35px 0 60px}
+.results h2{font-size:21px}
+.results p{color:var(--muted);font-size:12px;margin-top:7px}
+.flight-list{display:grid;gap:13px;margin-top:18px}
+.flight-card{padding:20px;display:grid;grid-template-columns:1.2fr 1.4fr 1fr auto;align-items:center;gap:15px;transition:.25s}
+.flight-card:hover{transform:translateY(-3px);border-color:#38a9ff}
+.airline{display:flex;align-items:center;gap:10px}
+.airlogo{width:43px;height:43px;border-radius:12px;background:#183c63;display:grid;place-items:center;font-size:22px}
+.airline h3{font-size:13px}
+.airline small,.route small,.price small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.route{display:flex;align-items:center;gap:10px}
+.route strong{font-size:20px}
+.route-line{flex:1;border-top:1px dashed #5bbfff;text-align:center;position:relative}
+.route-line small{position:absolute;top:8px;left:0;right:0}
+.price{text-align:right}
+.price strong{color:#75d7ff;font-size:17px}
+.choose{padding:12px 15px;background:#173d63;border:1px solid #338ac5;border-radius:10px;color:#8bdcff;font-weight:700}
+.empty{text-align:center;padding:30px;color:var(--muted);display:none}
+.modal{display:none;position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.78);backdrop-filter:blur(12px);align-items:center;justify-content:center;padding:12px}
+.modal.show{display:flex}
+.booking-window{width:min(390px,100%);height:min(844px,94vh);aspect-ratio:9/16;max-height:94vh;background:linear-gradient(165deg,#102c50,#07172e 75%);border:1px solid rgba(100,190,255,.3);border-radius:27px;box-shadow:0 25px 90px rgba(0,0,0,.6);overflow:hidden;display:flex;flex-direction:column}
+.booking-head{padding:19px 19px 13px;background:linear-gradient(120deg,#123b68,#0a2342);border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.booking-head h2{font-size:17px}
+.booking-head small{display:block;color:#8fb7d9;font-size:10px;margin-top:5px}
+.close{width:33px;height:33px;border-radius:10px;border:1px solid var(--border);background:#183b61;color:white;font-size:20px}
+.booking-content{overflow-y:auto;padding:15px;scrollbar-width:thin;scrollbar-color:#24699b #0b203a}
+.booking-content::-webkit-scrollbar{width:5px}
+.booking-content::-webkit-scrollbar-thumb{background:#24699b;border-radius:8px}
+.booking-summary{padding:13px;border:1px solid var(--border);background:rgba(255,255,255,.04);border-radius:13px;margin-bottom:15px}
+.booking-summary strong{font-size:13px}
+.booking-summary p{color:#a5b8d1;font-size:10px;margin-top:6px;line-height:1.7}
+.block-title{font-size:12px;font-weight:800;margin:16px 0 10px;color:#a9dcff}
+.seat-map{padding:14px 10px;background:rgba(2,13,29,.45);border:1px solid var(--border);border-radius:15px}
+.cockpit{text-align:center;color:#76cfff;font-size:10px;padding:5px 0 16px;border-bottom:1px dashed #315c80;margin-bottom:13px}
+.seat-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;max-width:260px;margin:auto}
+.seat{padding:9px 2px;border-radius:7px;border:1px solid #2787c6;color:#8ce0ff;background:#153c60;font-size:10px;font-weight:800}
+.seat.taken{background:#283a50;border-color:#344960;color:#71859e;cursor:not-allowed}
+.seat.selected{background:#53c9ff;color:#05203a;border-color:#a8edff;box-shadow:0 0 14px #38a9ff}
+.aisle{display:grid;place-items:center;color:#637f9f;font-size:9px}
+.seat-legend{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:12px;color:#a5b8d1;font-size:9px}
+.dot{display:inline-block;width:9px;height:9px;background:#153c60;border:1px solid #2787c6;border-radius:3px;margin-right:4px}
+.dot.taken-dot{background:#344960;border:0}
+.dot.selected-dot{background:#53c9ff;border:0}
+.selected-info{margin-top:12px;padding:11px;background:rgba(56,169,255,.1);border:1px solid rgba(56,169,255,.25);border-radius:11px;color:#aee5ff;font-size:11px}
+.passenger-form{display:grid;gap:9px}
+.passenger-form input{width:100%;padding:12px;background:#0b203a;border:1px solid #294966;border-radius:10px;color:white;outline:0;font-size:12px}
+.passenger-form input:focus{border-color:#38a9ff}
+.passenger-form input::placeholder{color:#819ab6}
+.person-card{padding:12px;border:1px solid var(--border);border-radius:13px;background:rgba(255,255,255,.025);margin-bottom:10px}
+.person-card h4{font-size:11px;color:#80d7ff;margin-bottom:10px}
+.price-box{padding:15px;background:linear-gradient(120deg,rgba(24,111,181,.25),rgba(40,170,225,.08));border:1px solid rgba(75,183,255,.3);border-radius:14px;margin-top:15px}
+.price-row{display:flex;justify-content:space-between;color:#a5b8d1;font-size:11px;margin-bottom:8px}
+.price-row.total{border-top:1px solid var(--border);padding-top:12px;margin-top:10px;color:white;font-weight:800;font-size:13px}
+.price-row.total strong{color:#72d8ff;font-size:18px}
+.pay-button{width:100%;padding:14px;margin-top:13px;border:0;border-radius:12px;background:linear-gradient(110deg,#39aaff,#7be4ff);color:#04172d;font-weight:900}
+.pay-button:disabled{opacity:.6;cursor:wait}
+.note{font-size:9px;line-height:1.6;text-align:center;color:#809ab8;margin:10px 0}
+.success-message{display:none;padding:15px;margin-top:12px;background:rgba(30,190,120,.12);border:1px solid rgba(70,220,150,.4);border-radius:12px;color:#9bffd0;text-align:center;font-size:12px;line-height:1.8}
+.success-message.show{display:block}
+footer{padding:25px;text-align:center;color:#829ab5;border-top:1px solid var(--border);font-size:11px}
+@media(max-width:850px){.fields{grid-template-columns:1fr 1fr}.flight-card{grid-template-columns:1fr 1fr}.price{text-align:left}.navlinks{display:none}}
+@media(max-width:520px){.hero{padding-top:40px}.fields{grid-template-columns:1fr}.date-list{grid-template-columns:repeat(4,1fr)}.flight-card{grid-template-columns:1fr}.price{text-align:left}.choose{width:100%}.search{padding:16px}.search-bottom{align-items:stretch}.primary{width:100%}}
+</style>
+</head>
+<body>
+<header>
+ <div class="container navbar">
+  <a class="logo" href="/">✈ Travel<span>Mate</span></a>
+  <nav class="navlinks"><a href="/">Bosh sahifa</a><a href="flights.html">Aviabiletlar</a><a href="travelers.html">Sayohatchilar</a><a href="chat.html">Chat</a><a href="profile.html">Profil</a></nav>
+  <a class="home" href="/">← Bosh sahifa</a>
+ </div>
+</header>
+
+<main class="container">
+<section class="hero">
+ <div class="eyebrow">✦ SAYOHATINGIZ SHU YERDAN BOSHLANADI</div>
+ <h1>Dunyo bo‘ylab<br><span>parvozingizni</span> tanlang.</h1>
+ <p>O‘zingizga mos yo‘nalishni tanlang, parvoz sanasini belgilang va sayohatingizni TravelMate bilan boshlang.</p>
+</section>
+
+<section class="glass search">
+ <h2>✈ Aviabilet qidirish</h2>
+ <div class="fields">
+  <div class="field"><label>📍 Qayerdan</label><select id="from"><option value="TAS">Toshkent — TAS</option><option value="SKD">Samarqand — SKD</option><option value="BHK">Buxoro — BHK</option><option value="UGC">Urganch — UGC</option></select></div>
+  <div class="field"><label>🌍 Qayerga</label><select id="to"><option value="IST">Istanbul — IST</option><option value="DXB">Dubay — DXB</option><option value="ICN">Seul — ICN</option><option value="DOH">Doha — DOH</option><option value="LHR">London — LHR</option><option value="TAS">Toshkent — TAS</option></select></div>
+  <div class="field"><label>📅 Uchish sanasi</label><input type="date" id="travelDate"></div>
+  <div class="field"><label>👤 Yo‘lovchilar</label><div class="passengers"><button id="minus">−</button><strong id="passengerCount">1 kishi</strong><button id="plus">+</button></div></div>
+ </div>
+ <div class="search-bottom">
+  <div class="classes"><button class="class-btn active" data-class="Economy">Economy</button><button class="class-btn" data-class="Business">Business</button></div>
+  <button class="primary" id="searchBtn">✦ Reyslarni qidirish</button>
+ </div>
+</section>
+
+<section class="dates">
+ <div class="heading"><h2>📅 Yaqin kunlar</h2><span>Sanani tanlang</span></div>
+ <div class="date-list" id="dateList"></div>
+</section>
+
+<section class="results">
+ <div class="heading"><h2>✈ Mavjud reyslar</h2><span id="routeInfo">Namuna reyslar</span></div>
+ <div class="flight-list" id="flightList"></div>
+ <div class="empty" id="empty">🛫<h3>Reyslar topilmadi</h3></div>
+</section>
+</main>
+
+<footer>© 2026 TravelMate · Sayohatingizni biz bilan boshlang ✈<br><br>Reyslar va narxlar demo ma’lumotlaridir.</footer>
+
+<div class="modal" id="bookingModal">
+ <div class="booking-window">
+  <div class="booking-head"><div><h2>✈ TravelMate Booking</h2><small>AVIA CHIPTA RASMIYLASHTIRISH</small></div><button class="close" id="closeModal">×</button></div>
+  <div class="booking-content">
+   <div class="booking-summary" id="bookingSummary"></div>
+   <div class="block-title">💺 SAMOLYOT JOYLARI</div>
+   <div class="seat-map">
+    <div class="cockpit">✈ SAMOLYOT OLDI QISMI</div>
+    <div class="seat-grid" id="seatGrid"></div>
+    <div class="seat-legend"><span><i class="dot"></i> Bo‘sh</span><span><i class="dot taken-dot"></i> Band</span><span><i class="dot selected-dot"></i> Tanlangan</span></div>
+   </div>
+   <div class="selected-info" id="selectedInfo">Hozircha joy tanlanmagan.</div>
+   <div class="block-title">👤 YO‘LOVCHILAR MA’LUMOTLARI</div>
+   <div class="passenger-form" id="passengerForms"></div>
+   <div class="price-box">
+    <div class="price-row"><span>Chipta narxi</span><span id="unitPrice">0 so‘m</span></div>
+    <div class="price-row"><span>Yo‘lovchilar</span><span id="peoplePrice">1 kishi</span></div>
+    <div class="price-row total"><span>Jami to‘lov</span><strong id="totalPrice">0 so‘m</strong></div>
+   </div>
+   <button class="pay-button" id="payButton">💳 Demo to‘lovni amalga oshirish</button>
+   <div class="success-message" id="successMessage"></div>
+   <p class="note">Demo versiya: haqiqiy karta ma’lumotlari so‘ralmaydi va pul yechilmaydi.</p>
+  </div>
+ </div>
+</div>
+
+<script src="/booking.js"></script>
+
+<script>
+const cities={TAS:"Toshkent",SKD:"Samarqand",BHK:"Buxoro",UGC:"Urganch",IST:"Istanbul",DXB:"Dubay",ICN:"Seul",DOH:"Doha",LHR:"London"};
+
+const flights=[
+ {airline:"Uzbekistan Airways",number:"HY-271",time:"07:30",arrival:"10:00",duration:270,price:850000,logo:"🇺🇿"},
+ {airline:"Silk Avia",number:"US-105",time:"09:15",arrival:"11:45",duration:260,price:650000,logo:"🛫"},
+ {airline:"Uzbekistan Airways",number:"HY-273",time:"12:00",arrival:"14:30",duration:250,price:920000,logo:"🇺🇿"},
+ {airline:"Qanot Sharq",number:"HH-701",time:"16:30",arrival:"19:00",duration:280,price:780000,logo:"🛩️"}
+];
+
+let passengerCount=1;
+let selectedClass="Economy";
+let selectedFlight=null;
+let selectedSeats=[];
+let bookingInProgress=false;
+let bookingCompleted=false;
+
+const $=id=>document.getElementById(id);
+
+function today(){
+ let d=new Date();
+ let x=new Date(d.getTime()-d.getTimezoneOffset()*60000);
+ return x.toISOString().slice(0,10);
+}
+
+let currentDate=today();
+
+$("travelDate").min=currentDate;
+$("travelDate").value=currentDate;
+
+/* TANLANGAN YO‘NALISHNI SAYOHATCHILAR SAHIFASI UCHUN SAQLASH */
+function saveSelectedRoute(){
+ const from=$("from").value;
+ const to=$("to").value;
+ const date=$("travelDate").value||currentDate;
+
+ if(from===to)return;
+
+ const routeData={
+  from:from,
+  to:to,
+  date:date,
+  fromName:cities[from],
+  toName:cities[to]
+ };
+
+ localStorage.setItem("travelMateRoute",JSON.stringify(routeData));
+}
+
+function money(n){
+ return Math.round(n).toLocaleString("uz-UZ")+" so‘m";
+}
+
+function countText(){
+ $("passengerCount").textContent=passengerCount+" kishi";
+}
+
+function getFlightId(){
+ return selectedFlight.number+"-"+$("from").value+"-"+$("to").value+"-"+selectedClass;
+}
+
+$("minus").onclick=()=>{
+ if(passengerCount>1){
+  passengerCount--;
+  countText();
+ }
+};
+
+$("plus").onclick=()=>{
+ if(passengerCount<5){
+  passengerCount++;
+  countText();
+ }
+};
+
+document.querySelectorAll(".class-btn").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll(".class-btn").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  selectedClass=b.dataset.class;
+  renderFlights();
+ };
+});
+
+function updateRoute(){
+ $("routeInfo").textContent=cities[$("from").value]+" → "+cities[$("to").value]+" · Demo reyslar";
+}
+
+function renderDates(){
+ $("dateList").innerHTML="";
+
+ for(let i=0;i<7;i++){
+  let d=new Date(currentDate+"T12:00:00");
+  d.setDate(d.getDate()+i);
+
+  let val=[
+   d.getFullYear(),
+   String(d.getMonth()+1).padStart(2,"0"),
+   String(d.getDate()).padStart(2,"0")
+  ].join("-");
+
+  let b=document.createElement("button");
+  b.className="date-item"+(val===currentDate?" active":"");
+
+  b.innerHTML=`
+   <small>${d.toLocaleDateString("uz-UZ",{weekday:"short"})}</small>
+   <strong>${d.toLocaleDateString("uz-UZ",{day:"numeric",month:"short"})}</strong>
+  `;
+
+  b.onclick=()=>{
+   currentDate=val;
+   $("travelDate").value=val;
+   saveSelectedRoute();
+   renderDates();
+   renderFlights();
+  };
+
+  $("dateList").appendChild(b);
+ }
+}
+
+$("travelDate").onchange=()=>{
+ if($("travelDate").value){
+  currentDate=$("travelDate").value;
+  saveSelectedRoute();
+  renderDates();
+  renderFlights();
+ }
+};
+
+function renderFlights(){
+ updateRoute();
+ $("flightList").innerHTML="";
+
+ if($("from").value===$("to").value){
+  $("empty").style.display="block";
+  return;
+ }
+
+ $("empty").style.display="none";
+
+ flights.forEach(f=>{
+  let price=f.price*(selectedClass==="Business"?2.4:1);
+
+  let card=document.createElement("div");
+  card.className="glass flight-card";
+
+  card.innerHTML=`
+   <div class="airline">
+    <div class="airlogo">${f.logo}</div>
+    <div><h3>${f.airline}</h3><small>${f.number} · ${selectedClass}</small></div>
+   </div>
+   <div class="route">
+    <div><strong>${f.time}</strong><small>${$("from").value}</small></div>
+    <div class="route-line"><small>${Math.floor(f.duration/60)} soat ${f.duration%60} daqiqa</small></div>
+    <div><strong>${f.arrival}</strong><small>${$("to").value}</small></div>
+   </div>
+   <div class="price">
+    <strong>${money(price*passengerCount)}</strong>
+    <small>${passengerCount} kishi</small>
+   </div>
+   <button class="choose">Joy tanlash →</button>
+  `;
+
+  card.querySelector(".choose").onclick=()=>openBooking(f);
+  $("flightList").appendChild(card);
+ });
+}
+
+$("from").onchange=()=>{
+ saveSelectedRoute();
+ renderFlights();
+};
+
+$("to").onchange=()=>{
+ saveSelectedRoute();
+ renderFlights();
+};
+
+$("searchBtn").onclick=()=>{
+ if($("from").value===$("to").value){
+  alert("Jo‘nash va borish joyi bir xil bo‘lmasin.");
+  return;
+ }
+
+ currentDate=$("travelDate").value||today();
+
+ // Qidirish bosilganda yo‘nalishni saqlash
+ saveSelectedRoute();
+
+ renderDates();
+ renderFlights();
+ document.querySelector(".results").scrollIntoView({behavior:"smooth"});
+};
+
+function openBooking(f){
+ selectedFlight=f;
+ selectedSeats=[];
+ bookingInProgress=false;
+ bookingCompleted=false;
+
+ // Reys tanlanganda ham yo‘nalishni saqlash
+ saveSelectedRoute();
+
+ $("payButton").disabled=false;
+ $("payButton").textContent="💳 Demo to‘lovni amalga oshirish";
+ $("successMessage").classList.remove("show");
+ $("successMessage").textContent="";
+
+ $("bookingSummary").innerHTML=`
+  <strong>${f.airline} · ${f.number}</strong>
+  <p>
+   ${cities[$("from").value]} → ${cities[$("to").value]}<br>
+   Uchish: ${f.time} · ${currentDate}<br>
+   Klass: ${selectedClass}
+  </p>
+ `;
+
+ $("bookingModal").classList.add("show");
+
+ renderPassengerForms();
+ updatePrice();
+ renderSeatGrid();
+}
+
+async function renderSeatGrid(){
+ const grid=$("seatGrid");
+ grid.innerHTML="<p style='grid-column:1/-1;text-align:center;color:#a5b8d1;font-size:11px'>Band joylar tekshirilmoqda...</p>";
+
+ let taken=[];
+
+ try{
+  const params=new URLSearchParams({
+   flightId:getFlightId(),
+   date:currentDate
+  });
+
+  const response=await fetch("/bookings/seats?"+params.toString());
+
+  if(!response.ok){
+   throw new Error("Band joylarni yuklab bo‘lmadi");
+  }
+
+  taken=await response.json();
+
+ }catch(error){
+  grid.innerHTML="<p style='grid-column:1/-1;color:#ffaaaa;font-size:11px;text-align:center'>Server bilan aloqa yo‘q. Sahifani yangilang.</p>";
+  console.error(error);
+  return;
+ }
+
+ grid.innerHTML="";
+
+ for(let row=1;row<=16;row++){
+  ["A","B","aisle","C","D"].forEach(letter=>{
+   if(letter==="aisle"){
+    let a=document.createElement("div");
+    a.className="aisle";
+    a.textContent=row;
+    grid.appendChild(a);
+    return;
+   }
+
+   let id=row+letter;
+   let b=document.createElement("button");
+   b.className="seat";
+   b.textContent=letter;
+
+   if(taken.includes(id)){
+    b.classList.add("taken");
+    b.disabled=true;
+   }
+
+   b.onclick=()=>{
+    if(bookingCompleted||bookingInProgress)return;
+
+    if(selectedSeats.includes(id)){
+     selectedSeats=selectedSeats.filter(s=>s!==id);
+    }else if(selectedSeats.length<passengerCount){
+     selectedSeats.push(id);
+    }else{
+     alert("Yo‘lovchilar sonicha joy tanlang.");
+     return;
+    }
+
+    renderSeatGrid();
+    updateSelectedInfo();
+   };
+
+   if(selectedSeats.includes(id)){
+    b.classList.add("selected");
+   }
+
+   grid.appendChild(b);
+  });
+ }
+
+ updateSelectedInfo();
+}
+
+function updateSelectedInfo(){
+ $("selectedInfo").textContent=selectedSeats.length
+  ?("Tanlangan joylar: "+selectedSeats.join(", ")+" · "+selectedSeats.length+"/"+passengerCount)
+  :"Hozircha joy tanlanmagan.";
+}
+
+function renderPassengerForms(){
+ $("passengerForms").innerHTML="";
+
+ for(let i=0;i<passengerCount;i++){
+  let div=document.createElement("div");
+  div.className="person-card";
+
+  div.innerHTML=`
+   <h4>YO‘LOVCHI ${i+1}</h4>
+   <input class="pname" placeholder="Ism" required>
+   <input class="psurname" placeholder="Familiya" required style="margin-top:8px">
+   <input class="pphone" placeholder="+998 90 123 45 67" type="tel" required style="margin-top:8px">
+  `;
+
+  $("passengerForms").appendChild(div);
+ }
+}
+
+function updatePrice(){
+ let unit=selectedFlight.price*(selectedClass==="Business"?2.4:1);
+
+ $("unitPrice").textContent=money(unit);
+ $("peoplePrice").textContent=passengerCount+" kishi";
+ $("totalPrice").textContent=money(unit*passengerCount);
+}
+
+$("payButton").onclick=async()=>{
+ if(bookingInProgress||bookingCompleted)return;
+
+ if(!window.TravelMateBookings){
+  alert("Booking tizimi topilmadi. booking.js faylini tekshiring.");
+  return;
+ }
+
+ if(selectedSeats.length!==passengerCount){
+  alert("Har bir yo‘lovchi uchun bittadan joy tanlang.");
+  return;
+ }
+
+ let forms=[...document.querySelectorAll(".person-card")];
+
+ let passengers=[];
+
+ for(let form of forms){
+  let name=form.querySelector(".pname").value.trim();
+  let surname=form.querySelector(".psurname").value.trim();
+  let phone=form.querySelector(".pphone").value.trim();
+
+  if(!name||!surname||!phone){
+   alert("Ism, familiya va telefon raqamini to‘ldiring.");
+   return;
+  }
+
+  passengers.push({
+   name,
+   surname,
+   phone
+  });
+ }
+
+ bookingInProgress=true;
+ $("payButton").disabled=true;
+ $("payButton").textContent="⏳ Demo to‘lov qabul qilinmoqda...";
+
+ try{
+  let unit=selectedFlight.price*(selectedClass==="Business"?2.4:1);
+  let flightId=getFlightId();
+
+  for(let i=0;i<passengers.length;i++){
+   let person=passengers[i];
+
+   await window.TravelMateBookings.addBooking({
+    flightId:flightId,
+    flightNumber:selectedFlight.number,
+    airline:selectedFlight.airline,
+    from:cities[$("from").value],
+    to:cities[$("to").value],
+    date:currentDate,
+    time:selectedFlight.time,
+    passenger:person.name+" "+person.surname,
+    phone:person.phone,
+    seat:selectedSeats[i],
+    price:unit
+   });
+  }
+
+  bookingCompleted=true;
+
+  $("payButton").textContent="✅ Demo to‘lov qabul qilindi";
+
+  $("successMessage").innerHTML=`
+   <strong>✅ Demo to‘lov muvaffaqiyatli qabul qilindi!</strong><br>
+   Bron ma’lumotlaringiz serverga saqlandi.<br>
+   Joylaringiz: ${selectedSeats.join(", ")}<br>
+   Jami: ${money(unit*passengerCount)}<br><br>
+   <a href="/profile.html" style="color:#9bffd0;font-weight:800">Profilimda bronlarni ko‘rish →</a>
+  `;
+
+  $("successMessage").classList.add("show");
+
+  alert("✅ Demo to‘lov qabul qilindi! Bron muvaffaqiyatli saqlandi.");
+
+  await renderSeatGrid();
+
+ }catch(error){
+  console.error("Bron xatosi:",error);
+
+  alert(
+   "Bron saqlashda xatolik: "+
+   (error.message||"Server bilan aloqa yo‘q")
+  );
+
+  $("payButton").disabled=false;
+  $("payButton").textContent="💳 Qayta urinib ko‘rish";
+
+  await renderSeatGrid();
+
+ }finally{
+  bookingInProgress=false;
+ }
+};
+
+$("closeModal").onclick=()=>{
+ $("bookingModal").classList.remove("show");
+};
+
+$("bookingModal").onclick=e=>{
+ if(e.target===$("bookingModal")){
+  $("bookingModal").classList.remove("show");
+ }
+};
+
+countText();
+saveSelectedRoute();
+renderDates();
+renderFlights();
+</script>
+</body>
+</html>

@@ -1,0 +1,161 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelMate ✈</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:Arial,sans-serif;color:white;background:#071b38}
+header{
+ position:sticky;top:0;z-index:10;padding:20px 7%;
+ display:flex;justify-content:space-between;align-items:center;
+ flex-wrap:wrap;gap:15px;background:#06162deF;
+ backdrop-filter:blur(12px)
+}
+.logo{font-size:27px;font-weight:900}
+.logo span{color:#42baff}
+nav{display:flex;gap:22px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px;transition:.3s}
+nav a:hover{color:#42baff;transform:translateY(-3px)}
+.hero{
+ min-height:620px;position:relative;overflow:hidden;
+ display:flex;align-items:center;padding:80px 9%;
+ background:
+ linear-gradient(90deg,#06162df2,#071b38b8,#071b3850),
+ url('https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=2000&q=85');
+ background-size:cover;background-position:center;
+}
+.hero-content{max-width:650px;position:relative;z-index:2}
+.hero h1{font-size:clamp(40px,6vw,68px);line-height:1.08;margin-bottom:22px}
+.hero h1 span{color:#42baff}
+.hero p{font-size:18px;line-height:1.7;color:#e1edff;margin-bottom:30px}
+.btn{
+ display:inline-block;padding:15px 27px;border-radius:12px;
+ background:#168cf0;color:white;text-decoration:none;font-weight:bold;
+ transition:.3s;box-shadow:0 8px 25px #168cf055
+}
+.btn:hover{transform:translateY(-5px) scale(1.04);background:#36aaff}
+.plane{
+ position:absolute;width:220px;right:8%;top:25%;
+ animation:fly 7s ease-in-out infinite
+}
+@keyframes fly{
+ 0%,100%{transform:translate(0,0) rotate(-4deg)}
+ 50%{transform:translate(-35px,-25px) rotate(2deg)}
+}
+.cloud{position:absolute;font-size:65px;opacity:.5;animation:cloud 18s linear infinite}
+.cloud.one{top:15%;left:-100px}
+.cloud.two{top:65%;left:-150px;animation-delay:5s}
+@keyframes cloud{to{left:110%}}
+.sticker{
+ position:absolute;font-size:35px;animation:bob 3s ease-in-out infinite
+}
+.sticker.a{right:15%;bottom:20%}
+.sticker.b{right:35%;top:15%;animation-delay:1s}
+@keyframes bob{50%{transform:translateY(-15px) rotate(10deg)}}
+.features{padding:75px 7%;background:#0b2343}
+.title{text-align:center;font-size:35px;margin-bottom:12px}
+.subtitle{text-align:center;color:#b8c9df;margin-bottom:35px}
+.cards{
+ display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:22px;max-width:1100px;margin:auto
+}
+.card{
+ display:block;text-decoration:none;color:white;padding:30px;
+ border-radius:20px;background:linear-gradient(145deg,#16375d,#102846);
+ border:1px solid #31577e;transition:.3s
+}
+.card:hover{transform:translateY(-10px);border-color:#42baff;box-shadow:0 15px 35px #0005}
+.card .emoji{font-size:42px;margin-bottom:18px;display:block}
+.card h3{font-size:21px;margin-bottom:12px}
+.card p{color:#bdcde0;line-height:1.6}
+.card .go{display:block;color:#42baff;margin-top:20px;font-weight:bold}
+.gallery{padding:75px 7%;background:#071b38}
+.gallery img{width:100%;max-width:850px;height:400px;object-fit:cover;border-radius:22px;display:block;margin:30px auto;box-shadow:0 15px 45px #0007}
+.gallery p{text-align:center;color:#c6d7ec}
+footer{text-align:center;background:#041126;padding:30px;color:#9fb6d0}
+@media(max-width:700px){
+ header{justify-content:center}
+ nav{justify-content:center;gap:13px}
+ .hero{padding:65px 7%;min-height:550px}
+ .plane{width:130px;right:5%;top:8%;opacity:.7}
+ .gallery img{height:260px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">Travel<span>Mate</span> ✈️</div>
+ <nav>
+  <a href="index.html">Bosh sahifa</a>
+  <a href="flights.html">Aviabiletlar</a>
+  <a href="travelers.html">Sayohatchilar</a>
+  <a href="chat.html">Chat</a>
+  <a href="profile.html">Shaxsiy profil</a>
+ </nav>
+</header>
+
+<section class="hero">
+ <div class="cloud one">☁️</div>
+ <div class="cloud two">☁️</div>
+ <div class="sticker a">🌍</div>
+ <div class="sticker b">⭐</div>
+
+ <img class="plane"
+ src="https://images.unsplash.com/photo-1436491865332-7a61a109cc05?auto=format&fit=crop&w=700&q=85"
+ alt="Samolyot">
+
+ <div class="hero-content">
+  <h1>Sayohatingizni <span>yangi imkoniyatlar</span> bilan boshlang!</h1>
+  <p>Yangi mamlakatlar, yangi manzillar va yangi tanishuvlar. TravelMate bilan dunyoni kashf eting!</p>
+  <a class="btn" href="flights.html">✈️ Aviabilet tanlash</a>
+ </div>
+</section>
+
+<section class="features">
+ <h2 class="title">TravelMate imkoniyatlari</h2>
+ <p class="subtitle">Kerakli bo‘limni tanlang va sayohatingizni boshlang.</p>
+
+ <div class="cards">
+  <a class="card" href="flights.html">
+   <span class="emoji">✈️</span>
+   <h3>Aviabiletlar</h3>
+   <p>Reyslarni qidiring va o‘rindiqlarni tanlang.</p>
+   <span class="go">Ochish →</span>
+  </a>
+  <a class="card" href="travelers.html">
+   <span class="emoji">🌍</span>
+   <h3>Sayohatchilar</h3>
+   <p>Bir yo‘nalishda ketayotgan sayohatchilar bilan tanishing.</p>
+   <span class="go">Ochish →</span>
+  </a>
+  <a class="card" href="chat.html">
+   <span class="emoji">💬</span>
+   <h3>Chat</h3>
+   <p>Sayohatchilar bilan suhbatlashing.</p>
+   <span class="go">Ochish →</span>
+  </a>
+  <a class="card" href="profile.html">
+   <span class="emoji">👤</span>
+   <h3>Shaxsiy profil</h3>
+   <p>Profilingiz va sayohat ma’lumotlaringiz.</p>
+   <span class="go">Ochish →</span>
+  </a>
+ </div>
+</section>
+
+<section class="gallery">
+ <h2 class="title">✈️ Sayohat — yangi olam</h2>
+ <img src="https://images.unsplash.com/photo-1474302770737-173ee21bab63?auto=format&fit=crop&w=1400&q=85" alt="Samolyot osmonda">
+ <p>TravelMate — sayohatingiz uchun yangi imkoniyatlar.</p>
+</section>
+
+<footer>
+ <h2>TravelMate ✈️</h2>
+ <p>© 2026 TravelMate. Demo loyiha.</p>
+</footer>
+</body>
+</html>

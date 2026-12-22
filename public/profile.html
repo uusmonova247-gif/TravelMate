@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelMate | Shaxsiy profil</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+ font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#061426,#102d4d);
+ color:white;min-height:100vh;padding:20px
+}
+header{
+ max-width:950px;margin:auto;display:flex;
+ justify-content:space-between;align-items:center;
+ margin-bottom:25px
+}
+.logo{font-size:24px;font-weight:bold;color:#58caff}
+a{color:white;text-decoration:none}
+.back{background:#204768;padding:11px 16px;border-radius:10px}
+.container{max-width:750px;margin:auto}
+.card{
+ background:#112b47;border:1px solid #285477;
+ border-radius:20px;padding:24px;margin-bottom:20px
+}
+h1{text-align:center;margin-bottom:8px}
+.sub{text-align:center;color:#9bbbd5;margin-bottom:25px}
+.avatar{
+ width:105px;height:105px;border-radius:50%;
+ object-fit:cover;border:3px solid #52caff;
+ background:#234967
+}
+.avatarbox{text-align:center;margin-bottom:22px}
+.upload{display:block;color:#62caff;margin-top:10px;cursor:pointer}
+.upload input{display:none}
+.field{margin-bottom:15px}
+label{display:block;margin-bottom:7px;color:#c5e2fa;font-size:14px}
+input{
+ width:100%;padding:13px;border-radius:10px;
+ border:1px solid #315879;background:#091c30;
+ color:white;font-size:15px;outline:none
+}
+input:focus{border-color:#50c5ff}
+button{
+ border:0;border-radius:11px;padding:14px;
+ background:linear-gradient(90deg,#168ed0,#43c6ff);
+ color:white;font-weight:bold;font-size:16px;cursor:pointer
+}
+.save{width:100%}
+.status{text-align:center;color:#68e6a1;margin-top:12px}
+.stats{
+ display:grid;grid-template-columns:repeat(2,1fr);gap:12px
+}
+.stat{background:#0b2036;border-radius:14px;padding:18px}
+.stat strong{font-size:30px;color:#5bcaff;display:block;margin-bottom:7px}
+.stat span{font-size:13px;color:#c4d8e9}
+.hidden{display:none!important}
+.stats-card h2{margin-bottom:18px}
+@media(max-width:450px){
+ body{padding:12px}
+ .card{padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="logo">✈ TravelMate</div>
+ <a class="back" href="/">← Bosh sahifa</a>
+</header>
+
+<div class="container">
+
+ <section class="card" id="profileCard">
+  <h1>👤 Shaxsiy profil</h1>
+  <p class="sub">Sayohatlaringizni bir joyda boshqaring</p>
+
+  <div class="avatarbox">
+   <img id="avatar" class="avatar"
+    src="https://placehold.co/150x150/173957/ffffff?text=TM"
+    alt="Profil rasmi">
+   <label class="upload">
+    📷 Profil rasmi tanlash
+    <input type="file" id="photo" accept="image/*">
+   </label>
+  </div>
+
+  <form id="profileForm">
+   <div class="field">
+    <label>Ism va familiya</label>
+    <input id="fullname" required placeholder="Ismingizni kiriting">
+   </div>
+
+   <div class="field">
+    <label>E-mail</label>
+    <input id="email" type="email" required placeholder="example@gmail.com">
+   </div>
+
+   <div class="field">
+    <label>Telefon raqami</label>
+    <input id="phone" type="tel" placeholder="+998">
+   </div>
+
+   <button class="save" type="submit">💾 Profilni saqlash</button>
+   <p class="status" id="status"></p>
+  </form>
+ </section>
+
+ <section class="card stats-card hidden" id="statsCard">
+  <h2>📊 Mening statistikam</h2>
+
+  <div class="stats">
+   <div class="stat">
+    <strong id="total">0</strong>
+    <span>Jami biletlar</span>
+   </div>
+   <div class="stat">
+    <strong id="upcoming">0</strong>
+    <span>Kutilayotgan safarlar</span>
+   </div>
+   <div class="stat">
+    <strong id="completed">0</strong>
+    <span>Tugagan safarlar</span>
+   </div>
+   <div class="stat">
+    <strong id="cancelled">0</strong>
+    <span>Bekor qilingan</span>
+   </div>
+  </div>
+ </section>
+
+ <section class="card" id="bookingsCard">
+  <h2>✈ Mening biletlarim</h2>
+  <div id="bookingList" style="margin-top:15px"></div>
+ </section>
+
+</div>
+
+<script src="/booking.js"></script>
+
+<script>
+const $ = id => document.getElementById(id);
+let photoData = "";
+
+function showOnlyStats(){
+ $("profileCard").classList.add("hidden");
+ $("bookingsCard").classList.add("hidden");
+ $("statsCard").classList.remove("hidden");
+}
+
+function loadProfile(){
+ const p = JSON.parse(
+  localStorage.getItem("travelmateProfile") || "{}"
+ );
+
+ if(p.fullname && p.email){
+  showOnlyStats();
+  refreshBookings();
+  return;
+ }
+
+ $("fullname").value = p.fullname || "";
+ $("email").value = p.email || "";
+ $("phone").value = p.phone || "";
+
+ if(p.photo){
+  photoData = p.photo;
+  $("avatar").src = p.photo;
+ }
+}
+
+$("photo").addEventListener("change",function(){
+ const file = this.files[0];
+ if(!file) return;
+
+ if(!file.type.startsWith("image/")){
+  alert("Rasm faylini tanlang");
+  return;
+ }
+
+ if(file.size > 2 * 1024 * 1024){
+  alert("Rasm 2 MB dan kichik bo‘lsin");
+  return;
+ }
+
+ const reader = new FileReader();
+
+ reader.onload = e => {
+  photoData = e.target.result;
+  $("avatar").src = photoData;
+ };
+
+ reader.readAsDataURL(file);
+});
+
+$("profileForm").addEventListener("submit",function(e){
+ e.preventDefault();
+
+ const profile = {
+  fullname:$("fullname").value.trim(),
+  email:$("email").value.trim(),
+  phone:$("phone").value.trim(),
+  photo:photoData,
+  saved:true
+ };
+
+ try{
+  localStorage.setItem(
+   "travelmateProfile",
+   JSON.stringify(profile)
+  );
+
+  showOnlyStats();
+  refreshBookings();
+
+ }catch(error){
+  $("status").textContent =
+   "Saqlashda xatolik. Rasm hajmini kamaytiring.";
+ }
+});
+
+function showBookings(bookings){
+ const stats = {
+  total:bookings.length,
+  upcoming:bookings.filter(b=>b.status==="upcoming").length,
+  completed:bookings.filter(b=>b.status==="completed").length,
+  cancelled:bookings.filter(b=>b.status==="cancelled").length
+ };
+
+ $("total").textContent = stats.total;
+ $("upcoming").textContent = stats.upcoming;
+ $("completed").textContent = stats.completed;
+ $("cancelled").textContent = stats.cancelled;
+}
+
+async function refreshBookings(){
+ try{
+  const bookings = await TravelMateBookings.loadBookings();
+  showBookings(bookings);
+ }catch(error){
+  console.log("Bronlarni yuklashda xatolik:",error);
+ }
+}
+
+loadProfile();
+</script>
+
+</body>
+</html>

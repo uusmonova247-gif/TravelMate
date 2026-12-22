@@ -1,0 +1,342 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelMate — Chat</title>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+
+body{
+    font-family:Arial,sans-serif;
+    background:linear-gradient(135deg,#061329,#102b52);
+    color:white;
+    min-height:100vh;
+    padding:20px;
+}
+
+.container{
+    max-width:850px;
+    margin:0 auto;
+}
+
+.header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:20px;
+    gap:10px;
+}
+
+.logo{
+    font-size:25px;
+    font-weight:800;
+    color:#55aaff;
+}
+
+.back{
+    color:white;
+    text-decoration:none;
+    background:#203c61;
+    padding:11px 16px;
+    border-radius:12px;
+}
+
+.chat-box{
+    background:#102443;
+    border:1px solid #29466e;
+    border-radius:20px;
+    overflow:hidden;
+    box-shadow:0 15px 40px #0005;
+}
+
+.chat-header{
+    padding:20px;
+    background:#17365e;
+    border-bottom:1px solid #31527c;
+}
+
+.chat-header h2{
+    font-size:21px;
+    margin-bottom:7px;
+}
+
+.status{
+    color:#63e6a2;
+    font-size:13px;
+}
+
+.name-area{
+    display:flex;
+    gap:10px;
+    padding:15px 20px;
+    border-bottom:1px solid #29466e;
+}
+
+input{
+    min-width:0;
+    flex:1;
+    padding:13px;
+    border:1px solid #42618a;
+    border-radius:12px;
+    outline:none;
+    background:#0a1b34;
+    color:white;
+    font-size:15px;
+}
+
+input::placeholder{color:#9aabc1}
+
+button{
+    border:0;
+    cursor:pointer;
+    background:#2586ff;
+    color:white;
+    padding:13px 18px;
+    border-radius:12px;
+    font-weight:bold;
+}
+
+button:hover{background:#0870ed}
+
+.messages{
+    height:440px;
+    overflow-y:auto;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:13px;
+}
+
+.empty{
+    color:#9aabc1;
+    text-align:center;
+    margin:auto;
+}
+
+.message{
+    max-width:80%;
+    background:#203c61;
+    padding:12px 15px;
+    border-radius:15px 15px 15px 3px;
+    align-self:flex-start;
+    overflow-wrap:anywhere;
+}
+
+.message.mine{
+    background:#1768b8;
+    align-self:flex-end;
+    border-radius:15px 15px 3px 15px;
+}
+
+.message-name{
+    font-size:12px;
+    color:#8dc7ff;
+    margin-bottom:6px;
+    font-weight:bold;
+}
+
+.message-text{
+    font-size:15px;
+    line-height:1.5;
+}
+
+.message-time{
+    font-size:10px;
+    color:#c4d5e9;
+    text-align:right;
+    margin-top:6px;
+}
+
+.send-area{
+    display:flex;
+    gap:10px;
+    padding:15px 20px;
+    background:#17365e;
+    border-top:1px solid #29466e;
+}
+
+.send-area button{min-width:90px}
+
+.footer{
+    color:#9aabc1;
+    text-align:center;
+    font-size:12px;
+    padding:15px;
+}
+
+@media(max-width:550px){
+    body{padding:10px}
+    .messages{height:55vh}
+    .logo{font-size:21px}
+    .message{max-width:90%}
+    .send-area{padding:12px}
+    button{padding:12px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+    <div class="header">
+        <div class="logo">✈ TravelMate</div>
+        <a href="index.html" class="back">← Bosh sahifa</a>
+    </div>
+
+    <div class="chat-box">
+
+        <div class="chat-header">
+            <h2>💬 Sayohatchilar chati</h2>
+            <div class="status" id="status">● Serverga ulanmoqda...</div>
+        </div>
+
+        <div class="name-area">
+            <input id="nickname" placeholder="Taxallusingizni kiriting">
+            <button onclick="saveName()">Saqlash</button>
+        </div>
+
+        <div class="messages" id="messages">
+            <div class="empty">Xabarlar yuklanmoqda...</div>
+        </div>
+
+        <div class="send-area">
+            <input id="messageInput" placeholder="Xabaringizni yozing..." maxlength="500">
+            <button onclick="sendMessage()">Yuborish</button>
+        </div>
+
+        <div class="footer">
+            TravelMate — sayohatlar va yangi tanishuvlar olami 🌍
+        </div>
+
+    </div>
+</div>
+
+<script>
+const API = "/chat/messages";
+
+const nicknameInput = document.getElementById("nickname");
+const messageInput = document.getElementById("messageInput");
+const messagesBox = document.getElementById("messages");
+const statusText = document.getElementById("status");
+
+let nickname = localStorage.getItem("travelMateNickname") || "";
+let lastMessageId = "";
+
+nicknameInput.value = nickname;
+
+function saveName(){
+    const name = nicknameInput.value.trim();
+
+    if(name.length < 2){
+        alert("Taxallus kamida 2 ta belgidan iborat bo‘lsin.");
+        return;
+    }
+
+    nickname = name.slice(0,25);
+    localStorage.setItem("travelMateNickname",nickname);
+    nicknameInput.value = nickname;
+    alert("Taxallusingiz saqlandi!");
+}
+
+function showMessages(messages){
+    const wasAtBottom =
+        messagesBox.scrollHeight - messagesBox.scrollTop - messagesBox.clientHeight < 60;
+
+    messagesBox.innerHTML = "";
+
+    if(!messages.length){
+        messagesBox.innerHTML =
+            '<div class="empty">Hozircha xabarlar yo‘q. Birinchi bo‘lib yozing! 👋</div>';
+        return;
+    }
+
+    messages.forEach(msg=>{
+        const item = document.createElement("div");
+        item.className = "message" + (msg.name === nickname ? " mine" : "");
+
+        const name = document.createElement("div");
+        name.className = "message-name";
+        name.textContent = msg.name;
+
+        const text = document.createElement("div");
+        text.className = "message-text";
+        text.textContent = msg.text;
+
+        const time = document.createElement("div");
+        time.className = "message-time";
+        time.textContent = new Date(msg.createdAt).toLocaleTimeString("uz-UZ",{
+            hour:"2-digit",
+            minute:"2-digit"
+        });
+
+        item.append(name,text,time);
+        messagesBox.appendChild(item);
+    });
+
+    if(wasAtBottom) messagesBox.scrollTop = messagesBox.scrollHeight;
+}
+
+async function loadMessages(){
+    try{
+        const response = await fetch(API);
+
+        if(!response.ok) throw new Error();
+
+        const data = await response.json();
+        showMessages(data.messages || []);
+        statusText.textContent = "● Chat serveriga ulangan";
+        statusText.style.color = "#63e6a2";
+    }catch(error){
+        statusText.textContent = "● Server bilan aloqa yo‘q";
+        statusText.style.color = "#ff7777";
+    }
+}
+
+async function sendMessage(){
+    const text = messageInput.value.trim();
+
+    if(!nickname){
+        alert("Avval taxallusingizni saqlang.");
+        nicknameInput.focus();
+        return;
+    }
+
+    if(!text) return;
+
+    try{
+        const response = await fetch(API,{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+                name:nickname,
+                text:text
+            })
+        });
+
+        const result = await response.json();
+
+        if(!response.ok){
+            throw new Error(result.message || "Xabar yuborilmadi");
+        }
+
+        messageInput.value = "";
+        await loadMessages();
+        messagesBox.scrollTop = messagesBox.scrollHeight;
+
+    }catch(error){
+        alert(error.message || "Server bilan aloqa yo‘q.");
+    }
+}
+
+messageInput.addEventListener("keydown",event=>{
+    if(event.key === "Enter") sendMessage();
+});
+
+loadMessages();
+setInterval(loadMessages,2500);
+</script>
+</body>
+</html>

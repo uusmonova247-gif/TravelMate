@@ -1,0 +1,139 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelMate — Sayohatchilar</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#061329;color:#f4f8ff;min-height:100vh}
+.container{width:min(1100px,92%);margin:auto}
+header{padding:20px 0;background:#091b34;border-bottom:1px solid #29435f}
+nav{display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:23px;font-weight:900;color:white;text-decoration:none}
+.logo span{color:#69dcff}
+nav a{color:#b9d0e8;text-decoration:none;font-size:13px}
+.hero{padding:45px 0 25px}
+.hero h1{font-size:38px}
+.hero h1 span{color:#69dcff}
+.hero p{color:#a5b8d1;margin-top:12px;line-height:1.7}
+.route-box{margin:20px 0;padding:22px;border:1px solid #28547b;border-radius:18px;background:linear-gradient(120deg,#12385e,#0b203c)}
+.route-box small{color:#8bbce2}
+.route{font-size:24px;font-weight:900;margin-top:9px}
+.route span{color:#69dcff}
+.status{display:inline-block;margin-top:12px;padding:7px 12px;border-radius:20px;background:#174b46;color:#9affd2;font-size:11px}
+.people-title{margin:35px 0 15px;font-size:20px}
+.people{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.person{padding:22px;background:#102746;border:1px solid #29435f;border-radius:17px;transition:.2s}
+.person:hover{transform:translateY(-4px);border-color:#38a9ff}
+.avatar{width:55px;height:55px;border-radius:50%;display:grid;place-items:center;background:#194b75;font-size:27px;margin-bottom:13px}
+.person h3{font-size:16px}
+.person p{color:#a5b8d1;font-size:12px;margin-top:8px}
+.tag{display:inline-block;margin-top:13px;padding:7px 10px;border-radius:8px;background:#173e60;color:#8bdcff;font-size:11px}
+.empty{padding:30px;text-align:center;color:#a5b8d1;background:#102746;border-radius:15px;display:none}
+footer{text-align:center;padding:30px;color:#829ab5;font-size:11px;margin-top:50px}
+@media(max-width:700px){.people{grid-template-columns:1fr 1fr}}
+@media(max-width:450px){.people{grid-template-columns:1fr}.hero h1{font-size:30px}}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="container">
+  <nav>
+   <a class="logo" href="/">✈ Travel<span>Mate</span></a>
+   <a href="/flights.html">← Reyslarga qaytish</a>
+  </nav>
+ </div>
+</header>
+
+<main class="container">
+ <section class="hero">
+  <h1>Birga <span>sayohat qiling!</span></h1>
+  <p>Siz bilan bir xil yo‘nalishga ketayotgan sayohatchilarni toping.</p>
+ </section>
+
+ <section class="route-box">
+  <small>SIZ TANLAGAN YO‘NALISH</small>
+  <div class="route" id="route">Yo‘nalish tanlanmagan</div>
+  <div class="status" id="status">✈ Yo‘nalishni kutmoqda</div>
+ </section>
+
+ <h2 class="people-title">🌍 Siz bilan birga ketayotganlar</h2>
+ <div class="people" id="people"></div>
+ <div class="empty" id="empty">
+  Hozircha bu yo‘nalishda boshqa sayohatchilar topilmadi.
+ </div>
+</main>
+
+<footer>© 2026 TravelMate · Birga sayohat yanada maroqli!</footer>
+
+<script>
+const cities={
+ TAS:"Toshkent",
+ SKD:"Samarqand",
+ BHK:"Buxoro",
+ UGC:"Urganch",
+ IST:"Istanbul",
+ DXB:"Dubay",
+ ICN:"Seul",
+ DOH:"Doha",
+ LHR:"London"
+};
+
+// Demo sayohatchilar
+const travelers=[
+ {name:"Ali",emoji:"👨🏻",from:"TAS",to:"IST",date:"2026-12-25"},
+ {name:"Madina",emoji:"👩🏻",from:"TAS",to:"IST",date:"2026-12-25"},
+ {name:"Aziz",emoji:"🧑🏻",from:"TAS",to:"DXB",date:"2026-12-25"},
+ {name:"Malika",emoji:"👩🏼",from:"TAS",to:"IST",date:"2026-12-25"},
+ {name:"Jasur",emoji:"👨🏻",from:"TAS",to:"ICN",date:"2026-12-26"},
+ {name:"Sardor",emoji:"🧑🏻",from:"TAS",to:"DXB",date:"2026-12-25"}
+];
+
+const saved=JSON.parse(localStorage.getItem("travelMateRoute")||"null");
+
+const route=document.getElementById("route");
+const status=document.getElementById("status");
+const people=document.getElementById("people");
+const empty=document.getElementById("empty");
+
+if(!saved){
+ route.textContent="Yo‘nalish tanlanmagan";
+ status.textContent="✈ Avval aviabilet tanlang";
+ empty.style.display="block";
+}else{
+ const from=saved.from;
+ const to=saved.to;
+ const date=saved.date;
+
+ route.innerHTML=(cities[from]||from)+" <span>→</span> "+(cities[to]||to);
+ status.textContent="✈ Uchish sanasi: "+date;
+
+ const matching=travelers.filter(person=>
+  person.from===from &&
+  person.to===to &&
+  person.date===date
+ );
+
+ if(matching.length===0){
+  empty.style.display="block";
+ }else{
+  matching.forEach(person=>{
+   const card=document.createElement("div");
+   card.className="person";
+   card.innerHTML=`
+    <div class="avatar">${person.emoji}</div>
+    <h3>${person.name}</h3>
+    <p>✈ ${cities[person.from]} → ${cities[person.to]}</p>
+    <p>📅 ${person.date}</p>
+    <span class="tag">Siz bilan bir yo‘nalishda</span>
+   `;
+   people.appendChild(card);
+  });
+ }
+}
+</script>
+</body>
+</html>

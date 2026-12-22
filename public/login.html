@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TravelMate — Login</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:linear-gradient(135deg,#071b3b,#1685ff);min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px}
+.card{background:white;width:100%;max-width:420px;padding:35px;border-radius:18px;box-shadow:0 10px 35px #001b4460}
+h1{text-align:center;color:#09234b}
+p{text-align:center;color:#718096;margin-bottom:25px}
+label{display:block;margin:15px 0 7px;color:#17365e;font-weight:bold}
+input{width:100%;padding:13px;border:1px solid #ccd7e6;border-radius:8px;font-size:15px}
+button{width:100%;padding:14px;background:#1685ff;color:white;border:0;border-radius:8px;font-size:16px;margin-top:22px;cursor:pointer}
+a{color:#1685ff;text-decoration:none}
+.back{text-align:center;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>✈ TravelMate</h1>
+<p>Akkauntingizga kiring</p>
+
+<form id="loginForm">
+<label>Email</label>
+<input id="email" type="email" placeholder="example@gmail.com" required>
+
+<label>Parol</label>
+<input id="password" type="password" placeholder="Parolingiz" required>
+
+<button type="submit">Kirish</button>
+</form>
+
+<div class="back">
+<p>Akkauntingiz yo‘qmi? <a href="/register.html">Ro‘yxatdan o‘tish</a></p>
+<a href="/">Bosh sahifaga qaytish</a>
+</div>
+</div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', function(e) {
+  e.preventDefault();
+  alert('Login formasi tayyor! Haqiqiy kirish serverga hali ulanmagan.');
+});
+</script>
+</body>
+</html>
